@@ -39,11 +39,13 @@ uploads/
 video/
 image/
 
-# Recruitment assets shipped with the frontend
+# Static assets shipped with the frontend
 !frontend/public/asset/image/
 !frontend/public/asset/video/
 !frontend/public/asset/image/**
 !frontend/public/asset/video/**
+!frontend/src/assets/image/
+!frontend/src/assets/image/**
 
 # Temporary files
 tmp/
