@@ -5,8 +5,9 @@ import { users, verificationCodes } from '../db/schema.js'
 import { eq, and, gte, desc, or, ne } from 'drizzle-orm'
 import nodemailer from 'nodemailer'
 import bcrypt from 'bcryptjs'
+import { signToken, verifyToken } from '../utils/token.js'
 
-export const auth = new Hono()
+export const auth = new Hono<AuthContext>()
 
 // authMiddleware 专用内存缓存，避免高并发下每次请求查库
 interface AuthCacheEntry {
@@ -19,7 +20,6 @@ const AUTH_CACHE_TTL = 5 * 60 * 1000 // 5 分钟
 export const clearAuthCache = (userId: number) => {
   authCache.delete(userId)
 }
-
 
 const transporter = nodemailer.createTransport({
   host: 'smtp.qq.com',
@@ -213,16 +213,17 @@ auth.post('/login', async (c) => {
       }
     }
 
-    return c.json({ 
-      success: true, 
-      user: { 
-        id: user.id, 
-        username: user.username, 
+    return c.json({
+      success: true,
+      token: signToken(user),
+      user: {
+        id: user.id,
+        username: user.username,
         email: user.email,
         nickname: user.nickname,
         avatar: user.avatar,
-        role: user.role 
-      } 
+        role: user.role
+      }
     })
   } catch (err) {
     return handleError(c, err)
@@ -230,10 +231,11 @@ auth.post('/login', async (c) => {
 })
 
 // 修改密码
-auth.put('/password', async (c) => {
+auth.put('/password', authMiddleware, async (c) => {
   try {
-    const { userId, oldPassword, newPassword } = await c.req.json()
-    if (!userId || !oldPassword || !newPassword) {
+    const { oldPassword, newPassword } = await c.req.json()
+    const userId = c.get('user').id
+    if (!oldPassword || !newPassword) {
       return c.json({ error: '参数不完整' }, 400)
     }
     if (oldPassword === newPassword) {
@@ -257,10 +259,10 @@ auth.put('/password', async (c) => {
 })
 
 // 修改个人资料
-auth.put('/profile', async (c) => {
+auth.put('/profile', authMiddleware, async (c) => {
   try {
-    const { userId, nickname, avatar } = await c.req.json()
-    if (!userId) return c.json({ error: '缺少用户ID' }, 400)
+    const { nickname, avatar } = await c.req.json()
+    const userId = c.get('user').id
     
     // 安全转义/清洗
     const cleanNickname = nickname ? nickname.trim().slice(0, 50).replace(/[<>]/g, '') : null
@@ -314,10 +316,11 @@ auth.put('/profile', async (c) => {
 })
 
 // 绑定邮箱
-auth.put('/email', async (c) => {
+auth.put('/email', authMiddleware, async (c) => {
   try {
-    const { userId, email, code, password } = await c.req.json()
-    if (!userId || !email || !code || !password) return c.json({ error: '参数不完整' }, 400)
+    const { email, code, password } = await c.req.json()
+    const userId = c.get('user').id
+    if (!email || !code || !password) return c.json({ error: '参数不完整' }, 400)
     
     const userList = await db.select().from(users).where(eq(users.id, userId))
     if (userList.length === 0 || !bcrypt.compareSync(password, userList[0].password)) {
@@ -372,29 +375,31 @@ export type AuthContext = {
 }
 
 import { Context, Next } from 'hono'
-export const authMiddleware = async (c: Context<AuthContext>, next: Next) => {
-  const userIdStr = c.req.header('x-user-id')
-  if (!userIdStr) {
-    return c.json({ success: false, data: null, message: '未登录' }, 401)
+export async function authMiddleware(c: Context<AuthContext>, next: Next) {
+  const authHeader = c.req.header('authorization') || ''
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+  if (!token) {
+    return c.json({ success: false, data: null, message: '未登录或登录已失效' }, 401)
   }
-  const userId = parseInt(userIdStr)
-  if (isNaN(userId)) {
-    return c.json({ success: false, data: null, message: '无效的用户ID' }, 401)
+
+  const claims = verifyToken(token)
+  if (!claims) {
+    return c.json({ success: false, data: null, message: '登录凭证无效或已过期，请重新登录' }, 401)
   }
-  
+
   const now = Date.now()
-  const cached = authCache.get(userId)
+  const cached = authCache.get(claims.id)
   if (cached && cached.expiresAt > now) {
     c.set('user', cached.user)
     return await next()
   }
 
-  const userList = await db.select().from(users).where(eq(users.id, userId)).limit(1)
+  const userList = await db.select().from(users).where(eq(users.id, claims.id)).limit(1)
   if (userList.length === 0) {
     return c.json({ success: false, data: null, message: '用户不存在' }, 401)
   }
   const user = userList[0]
-  
+
   if (user.isBanned) {
     if (!user.bannedUntil || user.bannedUntil.getTime() > Date.now()) {
       return c.json({ success: false, data: null, message: '您的账号已被封禁，暂无权限操作' }, 403)
@@ -404,8 +409,8 @@ export const authMiddleware = async (c: Context<AuthContext>, next: Next) => {
       user.bannedUntil = null
     }
   }
-  
-  authCache.set(userId, { user, expiresAt: now + AUTH_CACHE_TTL })
+
+  authCache.set(user.id, { user, expiresAt: now + AUTH_CACHE_TTL })
   c.set('user', user)
   await next()
 }

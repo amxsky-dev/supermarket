@@ -12,25 +12,17 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-  const userStr = localStorage.getItem('user')
+  const token = localStorage.getItem('token')
   if (config.headers) {
-    if (userStr) {
-      try {
-        const user = JSON.parse(userStr)
-        if (user && user.id) {
-          if (typeof config.headers.set === 'function') {
-            config.headers.set('X-User-Id', user.id.toString())
-          } else {
-            config.headers['X-User-Id'] = user.id.toString()
-          }
-        } else {
-          if (typeof config.headers.delete === 'function') config.headers.delete('X-User-Id')
-          else delete config.headers['X-User-Id']
-        }
-      } catch (e) {}
+    if (token) {
+      if (typeof config.headers.set === 'function') {
+        config.headers.set('Authorization', `Bearer ${token}`)
+      } else {
+        config.headers['Authorization'] = `Bearer ${token}`
+      }
     } else {
-      if (typeof config.headers.delete === 'function') config.headers.delete('X-User-Id')
-      else delete config.headers['X-User-Id']
+      if (typeof config.headers.delete === 'function') config.headers.delete('Authorization')
+      else delete config.headers['Authorization']
     }
   }
   return config
@@ -41,6 +33,7 @@ api.interceptors.response.use(
   (error) => {
     if (error.response && (error.response.status === 401 || error.response.status === 403)) {
       localStorage.removeItem('user')
+      localStorage.removeItem('token')
       const msg = error.response.data?.message || error.response.data?.error || '登录已失效，请重新登录'
       showToast(msg)
       

@@ -1,21 +1,17 @@
 import { Hono } from 'hono'
 import { db } from '../db/index.js'
-import { notices, users, stores } from '../db/schema.js'
+import { notices, stores } from '../db/schema.js'
 import { eq, desc, and, or, sql, gt, isNull } from 'drizzle-orm'
+import { authMiddleware, AuthContext } from './auth.js'
 
-export const notice = new Hono()
+export const notice = new Hono<AuthContext>()
 
-// Auth middleware for admin
+// 管理端接口：先校验 Token，再校验角色
 const requireAdmin = async (c: any, next: any) => {
-  const userIdStr = c.req.header('X-User-Id')
-  if (!userIdStr) return c.json({ error: '未登录' }, 401)
-  
-  const userId = parseInt(userIdStr)
-  const userList = await db.select().from(users).where(eq(users.id, userId))
-  if (userList.length === 0 || userList[0].role !== 'admin') {
+  const user = c.get('user')
+  if (!user || user.role !== 'admin') {
     return c.json({ error: '权限不足' }, 403)
   }
-  
   await next()
 }
 
@@ -63,7 +59,7 @@ notice.get('/', async (c) => {
 })
 
 // Admin: Get all notices
-notice.get('/admin', requireAdmin, async (c) => {
+notice.get('/admin', authMiddleware, requireAdmin, async (c) => {
   const result = await db
     .select({
       id: notices.id,
@@ -85,7 +81,7 @@ notice.get('/admin', requireAdmin, async (c) => {
 })
 
 // Admin: Create notice
-notice.post('/', requireAdmin, async (c) => {
+notice.post('/', authMiddleware, requireAdmin, async (c) => {
   const { title, content, images, isUrgent, expiresAt, storeId } = await c.req.json()
   
   if (!title || !content || storeId === undefined) {
@@ -106,7 +102,7 @@ notice.post('/', requireAdmin, async (c) => {
 })
 
 // Admin: Update notice
-notice.put('/:id', requireAdmin, async (c) => {
+notice.put('/:id', authMiddleware, requireAdmin, async (c) => {
   const id = Number(c.req.param('id'))
   const { title, content, images, isUrgent, expiresAt, isActive, storeId } = await c.req.json()
   
@@ -126,7 +122,7 @@ notice.put('/:id', requireAdmin, async (c) => {
 })
 
 // Admin: Delete notice
-notice.delete('/:id', requireAdmin, async (c) => {
+notice.delete('/:id', authMiddleware, requireAdmin, async (c) => {
   const id = Number(c.req.param('id'))
   await db.delete(notices).where(eq(notices.id, id))
   return c.json({ success: true })

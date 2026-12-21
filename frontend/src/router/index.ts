@@ -41,13 +41,14 @@ const router = createRouter({
 
 router.beforeEach((to, _from) => {
   if (to.meta.requiresAuth) {
+    const token = localStorage.getItem('token')
     const userStr = localStorage.getItem('user')
     let isValid = false
-    
-    if (userStr) {
+
+    if (token && userStr) {
       try {
         const user = JSON.parse(userStr)
-        // 后端未使用 JWT，因此仅校验 user.id
+        // 前端仅做展示层拦截；真正的身份与角色校验由后端 Token 中间件完成
         if (user && user.id) {
           if (to.meta.requiresAdmin && user.role !== 'admin') {
             showToast('非管理员无法访问')
@@ -55,12 +56,16 @@ router.beforeEach((to, _from) => {
           }
           isValid = true
         } else {
-          // 登录态非法，清理本地无用缓存
           localStorage.removeItem('user')
+          localStorage.removeItem('token')
         }
       } catch (e) {
         localStorage.removeItem('user')
+        localStorage.removeItem('token')
       }
+    } else if (token || userStr) {
+      localStorage.removeItem('user')
+      localStorage.removeItem('token')
     }
 
     if (!isValid) {

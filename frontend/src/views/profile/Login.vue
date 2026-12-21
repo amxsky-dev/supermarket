@@ -14,6 +14,7 @@ const onSubmit = async () => {
     const res = await login({ username: username.value, password: password.value })
     if (res.success) {
       localStorage.setItem('user', JSON.stringify(res.user))
+      localStorage.setItem('token', res.token)
       showToast('登录成功')
       router.push('/profile')
     }

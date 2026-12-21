@@ -29,7 +29,11 @@ const __dirname = path.dirname(__filename)
 const app = new Hono()
 
 app.use('*', logger())
-app.use('*', cors())
+app.use('*', cors({
+  origin: '*',
+  allowHeaders: ['Content-Type', 'Authorization'],
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+}))
 
 // Serve uploaded files
 app.route('/api/uploads', uploadsServingRouter)

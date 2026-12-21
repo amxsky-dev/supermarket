@@ -33,9 +33,18 @@ yarn-error.log*
 # Database
 *.db
 *.sqlite
+*.db-shm
+*.db-wal
 uploads/
 video/
 image/
+
+# Recruitment assets shipped with the frontend
+!frontend/public/asset/image/
+!frontend/public/asset/video/
+!frontend/public/asset/image/**
+!frontend/public/asset/video/**
+
 # Temporary files
 tmp/
 temp/

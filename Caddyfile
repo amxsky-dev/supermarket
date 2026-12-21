@@ -12,9 +12,9 @@
 
 
 
-    # 处理用户前端请求
+    # 处理用户前端请求（可用环境变量 SITE_ROOT 覆盖）
     handle {
-        root * d:/Projects/supermarket/frontend/dist
+        root * {$SITE_ROOT:./frontend/dist}
         file_server
         try_files {path} {path}/ /index.html
     }

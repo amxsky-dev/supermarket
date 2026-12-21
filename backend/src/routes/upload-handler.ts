@@ -1,6 +1,7 @@
 import { IncomingMessage, ServerResponse } from 'http'
 import * as fs from 'fs'
 import * as path from 'path'
+import { verifyToken } from '../utils/token.js'
 
 const allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp']
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
@@ -113,6 +114,12 @@ export function handleUploadCors(req: IncomingMessage, res: ServerResponse): boo
 
 /** 原生 Node.js 文件上传处理 */
 export function handleUpload(req: IncomingMessage, res: ServerResponse) {
+  const authHeader = req.headers.authorization || ''
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
+  if (!token || !verifyToken(token)) {
+    return sendJson(res, 401, { error: '未登录或登录已失效' })
+  }
+
   const contentType = req.headers['content-type'] || ''
   if (!contentType.includes('multipart/form-data')) {
     return sendJson(res, 400, { error: '请求格式错误' })

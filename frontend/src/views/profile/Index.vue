@@ -46,6 +46,7 @@ const onLogout = () => {
     message: '确定要退出当前账号吗？',
   }).then(() => {
     localStorage.removeItem('user')
+    localStorage.removeItem('token')
     user.value = null
     showToast('已退出')
   }).catch(() => {})
@@ -90,6 +91,7 @@ const onSavePassword = async () => {
     if (res.success) {
       showToast('密码已修改，请重新登录')
       localStorage.removeItem('user')
+    localStorage.removeItem('token')
       user.value = null
       showPasswordDialog.value = false
       router.push('/login')

@@ -10,7 +10,8 @@ call pm2 start ecosystem.config.cjs
 echo.
 echo ==========================================
 echo All services are running in the background!
-echo Public URL: https://amxsvip.site
+echo Local URL: http://localhost:8080
+echo Public URL: 取决于你的 Caddy / Cloudflare Tunnel 配置
 echo.
 echo Note:
 echo 1. You can safely close this window now.

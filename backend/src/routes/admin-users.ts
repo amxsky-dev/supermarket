@@ -3,9 +3,16 @@ import { db } from '../db/index.js'
 import { users } from '../db/schema.js'
 import { eq, like, or, count, desc } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
-import { clearAuthCache } from './auth.js'
+import { authMiddleware, AuthContext, clearAuthCache } from './auth.js'
 
-export const adminUsersRouter = new Hono()
+export const adminUsersRouter = new Hono<AuthContext>()
+
+adminUsersRouter.use('*', authMiddleware, async (c, next) => {
+  if (c.get('user').role !== 'admin') {
+    return c.json({ success: false, message: '权限不足' }, 403)
+  }
+  await next()
+})
 
 // GET /api/admin/users
 adminUsersRouter.get('/', async (c) => {

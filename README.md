@@ -1,102 +1,127 @@
-# 🛒 Supermarket App (超市管理系统)
+# 🛒 Supermarket App（大张助手）
 
-基于 Vue 3 和 Hono 构建的商场电商系统。提供前台用户界面与后台管理功能。
+一个面向商超的移动端服务 PWA：门店信息、公告活动、社区互动、顾客反馈、购物清单/备忘、停车计费、客流上报与招聘展示。包含顾客前台与管理后台，基于 Vue 3 + Hono 构建。
 
 ## 🌟 特性
 
-- **现代化前端**：使用 Vue 3 (Composition API)、Vite 和 Tailwind CSS 构建，界面美观响应迅速。
-- **移动端优先**：集成 Vant UI 组件库，完美适配移动设备。
-- **高性能后端**：基于 Hono 框架，提供极速的 API 响应。
-- **轻量级数据库**：使用 Better-SQLite3 结合 Drizzle ORM，类型安全，轻量且易于部署。
-- **PWA 支持**：支持渐进式 Web 应用，可安装至桌面或主屏幕。
-- **核心业务功能**：
-  - **用户系统**：注册登录、密码找回、个人中心、消息通知、我的收藏与发布记录。
-  - **顾客服务**：门店信息展示（地图导航）、商品备忘录、购物清单、停车缴费、客流情况分析。
-  - **社区交流**：社区帖子发布与浏览、评论交互、求职招聘版块、互帮互助版块、不良内容举报。
-  - **意见反馈**：顾客投诉与建议反馈提交、处理历史记录追踪。
-  - **后台管理**：用户账号管理、社区内容审核（帖子、举报）、系统公告管理、运营活动管理、客诉处理工作台。
-- **技术特性支持**：密码安全加密 (bcryptjs)、邮件验证与通知 (nodemailer)、图片上传与智能裁剪 (sharp)、地理位置地图展示 (Leaflet)、JWT 身份认证等。
+- **移动端优先**：Vue 3 Composition API + Vant UI + Tailwind CSS v4，响应式布局。
+- **高性能后端**：Hono + better-sqlite3 + Drizzle ORM，单文件数据库，部署简单。
+- **PWA 支持**：可安装到桌面或主屏幕；大体积宣传图/视频按需加载，不进入预缓存。
+- **业务功能**：
+  - 用户系统：注册登录、邮件验证码、密码找回、个人中心。
+  - 顾客服务：门店地图导航、商品备忘录、购物清单、投诉反馈、停车费计算、客流分析、加入我们。
+  - 社区交流：帖子发布/浏览、评论、点赞收藏、举报、求职互助版块。
+  - 后台管理：用户管理、内容审核、公告管理、活动管理、客诉处理。
+- **安全**：密码使用 bcryptjs 加密；登录签发 HMAC-SHA256 Token（`Authorization: Bearer <token>`）；服务端校验身份与角色，不再信任客户端传入的用户 ID。
 
 ## 🛠️ 技术栈
 
-### 前端 (Frontend)
-- Vue 3 + TypeScript
-- Vite
-- Tailwind CSS v4
-- Vant UI
-- Pinia (状态管理)
-- Vue Router (前端路由)
-- Leaflet (地图服务)
-- vite-plugin-pwa
+| 层 | 技术 |
+|---|---|
+| 前端 | Vue 3、TypeScript、Vite、Vant UI、Tailwind CSS v4、Pinia、Vue Router、Leaflet、vite-plugin-pwa |
+| 后端 | Node.js、Hono、better-sqlite3、Drizzle ORM、bcryptjs、nodemailer、sharp |
+| 部署 | PM2、Caddy、Cloudflare Tunnel（可选） |
 
-### 后端 (Backend)
-- Node.js
-- Hono
-- Better-SQLite3
-- Drizzle ORM
-- bcryptjs, nodemailer, sharp
+**Node.js 版本**：建议 22（见 `.nvmrc`），最低需支持 Vite 8 的 Node 20.19+。
 
 ## 📁 目录结构
 
 ```text
-supermarket-app/
-├── frontend/             # 前台 Vue 3 + Vite 源码
-├── backend/              # 后台 Hono + SQLite 源码
-├── data/                 # 数据库及持久化数据存放目录
-├── Caddyfile             # Caddy Web 服务器反向代理配置
-├── ecosystem.config.cjs  # PM2 进程守护配置
-├── package.json          # 根目录工作区及快捷脚本
-└── README.md
+supermarket/
+├── frontend/                 # 前端 Vue 3 + Vite
+│   ├── public/asset/         # 招聘宣传图片与视频（已入库，按需静态分发）
+│   └── src/                  # 页面、API 封装、路由、工具
+├── backend/                  # 后端 Hono + SQLite
+│   ├── data/                 # 运行时数据库与上传文件（勿入库）
+│   ├── drizzle/              # 数据库迁移 SQL
+│   ├── scripts/              # 初始化与数据导入脚本
+│   └── src/                  # 路由、数据库、定时任务
+├── Caddyfile                 # 反向代理与静态站点配置
+├── ecosystem.config.cjs      # PM2 进程配置
+├── start.bat / stop.bat / update.bat  # Windows 运维脚本
+└── .env.example              # 各目录均有对应模板
 ```
 
-## 🚀 快速开始
-
-### 1. 克隆项目
+## 🚀 快速开始（开发）
 
 ```bash
 git clone <your-repository-url>
-cd supermarket-app
-```
-
-### 2. 安装依赖
-
-在根目录执行以下命令，会自动安装前端和后端的全部依赖：
-
-```bash
+cd supermarket
 npm run install:all
 ```
-*(该命令会自动分别进入 `frontend` 和 `backend` 安装依赖。)*
 
-### 3. 数据库准备
+### 1. 配置环境变量
 
-进入 `backend` 目录，初始化并同步数据库结构：
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+至少设置：
+
+- `backend/.env` 中的 `AUTH_SECRET`：任意长随机字符串，生产环境必填。
+- 如需邮件验证码/找回密码，填写 `MAIL_USERNAME`、`MAIL_PASSWORD`。
+- 如需自动定位，填写至少一个地图服务 Key（`VITE_AMAP_KEY` 等）。
+
+### 2. 初始化数据库
 
 ```bash
 cd backend
-npm run db:generate
 npm run db:push
+npx tsx scripts/create_admin.ts
+npx tsx scripts/import_stores.ts
+npx tsx scripts/seed_parking.ts
+cd ..
 ```
 
-### 4. 启动开发服务器
+> `create_admin.ts` 默认创建 `admin / admin123`。**首次登录后请立即修改密码**，或在部署前修改脚本中的默认值。
 
-回到项目根目录，一键启动前后端开发服务器：
+### 3. 启动开发服务器
 
 ```bash
 npm run dev
 ```
 
-- 前端开发服务器通常运行在 `http://localhost:5173`
-- 后端 API 服务器通常运行在 `http://localhost:3000` (具体请参考后端控制台输出)
+- 前端：`http://localhost:5173`
+- 后端：`http://localhost:3000`
 
 ## 📦 生产部署
 
-项目根目录提供了相关部署脚本和配置，帮助你快速将应用部署到生产环境：
+### 前置依赖
 
-- **PM2 进程管理**：通过 `ecosystem.config.cjs` 可以一键启动前后端服务，并保障进程守护。
-- **Caddy Web 服务器**：使用 `Caddyfile` 提供极简的反向代理和自动 HTTPS 证书配置。
-- **内网穿透 / 隧道部署**：项目内含 `cloudflared.exe`，可通过 Cloudflare Tunnels 快速暴露本地服务到公网。
-- **快捷脚本**：包含 `start.bat`, `stop.bat`, `update.bat` 等批处理脚本，用于 Windows 环境下的自动化运维。
+- Node.js 22（或 20.19+）
+- PM2：`npm i -g pm2`
+- Caddy：安装在 PATH 中，或放在项目根目录作为 `caddy.exe` / `caddy`
+- Cloudflare Tunnel（可选）：安装为 `cloudflared` / `cloudflared.exe`，并设置 `TUNNEL_TOKEN`
 
-## 📄 许可证 (License)
+### 步骤
 
-[ISC License](https://opensource.org/licenses/ISC)
+```bash
+# 1. 构建
+cd frontend && npm run build && cd ..
+cd backend && npm run build && cd ..
+
+# 2. 初始化数据库（首次部署，命令见上文）
+
+# 3. 启动
+# Linux/macOS
+TUNNEL_TOKEN=<你的token> pm2 start ecosystem.config.cjs
+# Windows
+set TUNNEL_TOKEN=<你的token>
+start.bat
+```
+
+未设置 `TUNNEL_TOKEN` 时，PM2 只启动后端和 Caddy，不会启动隧道进程。
+
+Caddy 默认监听 `:8080`，前端目录默认为 `./frontend/dist`，可通过环境变量 `SITE_ROOT` 覆盖。若需公网访问，将 Cloudflare Tunnel 指向 `http://localhost:8080`。
+
+### 安全提醒
+
+- 生产环境必须设置 `AUTH_SECRET`，否则后端会拒绝启动。
+- 不要将真实 `.env`、`TUNNEL_TOKEN` 或任何密钥提交到仓库。
+- 若此仓库曾公开过含 token 的旧版本配置，请在 Cloudflare 侧撤销并轮换该 token。
+- 管理接口均已在服务端校验 Token 与 `admin` 角色；前端路由守卫仅用于交互体验，不作为安全边界。
+
+## 📄 许可证
+
+[ISC License](./LICENSE)

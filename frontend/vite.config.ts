@@ -44,6 +44,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
+        // 招聘宣传图/视频体积较大，按需加载即可，不做预缓存
+        globIgnores: ['asset/**'],
         runtimeCaching: [
           {
             urlPattern: /\/api\/uploads\/.*/i,
