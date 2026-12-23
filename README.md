@@ -1,6 +1,6 @@
 # 🛒 Supermarket App
 
-[![CI](https://github.com/sky666svip-beep/supermarket/actions/workflows/ci.yml/badge.svg)](https://github.com/sky666svip-beep/supermarket/actions/workflows/ci.yml)
+[![CI](https://github.com/amxsky-dev/supermarket/actions/workflows/ci.yml/badge.svg)](https://github.com/amxsky-dev/supermarket/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-22-brightgreen)
 ![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)
 ![Vue 3](https://img.shields.io/badge/Vue-3-41B883?logo=vuedotjs&logoColor=white)
