@@ -7,6 +7,10 @@
 ![Hono](https://img.shields.io/badge/Hono-FF6B00?logo=hono&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?logo=pwa)
 
+<p align="center">
+  <img src="frontend/src/assets/image/Greeting.jpg" alt="Supermarket App 欢迎横幅" width="100%" />
+</p>
+
 一个面向商超的移动端服务 PWA：门店信息、公告活动、社区互动、顾客反馈、购物清单/备忘、停车计费、客流上报与招聘展示。包含顾客前台与管理后台，基于 Vue 3 + Hono 构建。
 
 ## 🌟 特性
@@ -20,6 +24,18 @@
   - 社区交流：帖子发布/浏览、评论、点赞收藏、举报、求职互助版块。
   - 后台管理：用户管理、内容审核、公告管理、活动管理、客诉处理。
 - **安全**：密码使用 bcryptjs 加密；登录签发 HMAC-SHA256 Token（`Authorization: Bearer <token>`）；服务端校验身份与角色，不再信任客户端传入的用户 ID。
+
+## 📱 界面预览
+
+移动端主要页面与管理后台设计预览（点击图片查看大图）：
+
+| 首页 | 门店查询 | 购物清单 |
+| :---: | :---: | :---: |
+| [<img src="./backend/data/asset/ui/%E9%A6%96%E9%A1%B5/screen.png" alt="首页" width="180" />](./backend/data/asset/ui/%E9%A6%96%E9%A1%B5/screen.png) | [<img src="./backend/data/asset/ui/%E9%97%A8%E5%BA%97%E6%9F%A5%E8%AF%A2/screen.png" alt="门店查询" width="180" />](./backend/data/asset/ui/%E9%97%A8%E5%BA%97%E6%9F%A5%E8%AF%A2/screen.png) | [<img src="./backend/data/asset/ui/%E8%B4%AD%E7%89%A9%E6%B8%85%E5%8D%95/screen.png" alt="购物清单" width="180" />](./backend/data/asset/ui/%E8%B4%AD%E7%89%A9%E6%B8%85%E5%8D%95/screen.png) |
+
+| 社区 | 停车计费 | 商场后台管理 |
+| :---: | :---: | :---: |
+| [<img src="./backend/data/asset/ui/%E7%A4%BE%E5%8C%BA/screen.png" alt="社区" width="180" />](./backend/data/asset/ui/%E7%A4%BE%E5%8C%BA/screen.png) | [<img src="./backend/data/asset/ui/%E5%81%9C%E8%BD%A6%E8%AE%A1%E8%B4%B9/screen.png" alt="停车计费" width="180" />](./backend/data/asset/ui/%E5%81%9C%E8%BD%A6%E8%AE%A1%E8%B4%B9/screen.png) | [<img src="./backend/data/asset/ui/%E5%95%86%E5%9C%BA%E5%90%8E%E5%8F%B0%E7%AE%A1%E7%90%86/screen.png" alt="商场后台管理" width="180" />](./backend/data/asset/ui/%E5%95%86%E5%9C%BA%E5%90%8E%E5%8F%B0%E7%AE%A1%E7%90%86/screen.png) |
 
 ## 🛠️ 技术栈
 
