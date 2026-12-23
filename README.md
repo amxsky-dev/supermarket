@@ -1,5 +1,12 @@
 # 🛒 Supermarket App
 
+[![CI](https://github.com/sky666svip-beep/supermarket/actions/workflows/ci.yml/badge.svg)](https://github.com/sky666svip-beep/supermarket/actions/workflows/ci.yml)
+![Node.js](https://img.shields.io/badge/Node.js-22-brightgreen)
+![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)
+![Vue 3](https://img.shields.io/badge/Vue-3-41B883?logo=vuedotjs&logoColor=white)
+![Hono](https://img.shields.io/badge/Hono-FF6B00?logo=hono&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?logo=pwa)
+
 一个面向商超的移动端服务 PWA：门店信息、公告活动、社区互动、顾客反馈、购物清单/备忘、停车计费、客流上报与招聘展示。包含顾客前台与管理后台，基于 Vue 3 + Hono 构建。
 
 ## 🌟 特性
@@ -121,6 +128,10 @@ Caddy 默认监听 `:8080`，前端目录默认为 `./frontend/dist`，可通过
 - 不要将真实 `.env`、`TUNNEL_TOKEN` 或任何密钥提交到仓库。
 - 若此仓库曾公开过含 token 的旧版本配置，请在 Cloudflare 侧撤销并轮换该 token。
 - 管理接口均已在服务端校验 Token 与 `admin` 角色；前端路由守卫仅用于交互体验，不作为安全边界。
+
+## 🤝 参与贡献
+
+欢迎通过 [Bug 反馈](./.github/ISSUE_TEMPLATE/bug_report.yml)、[功能建议](./.github/ISSUE_TEMPLATE/feature_request.yml) 或 Pull Request 参与项目；提交 PR 前请按 [PR 模板](./.github/PULL_REQUEST_TEMPLATE.md) 完成自检，CI 会自动校验前后端构建。
 
 ## 📄 许可证
 

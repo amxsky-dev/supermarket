@@ -1,0 +1,48 @@
+name: 🐛 Bug 反馈
+description: 报告功能异常或缺陷
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 感谢反馈！请尽量填写完整信息，便于快速定位问题。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      options:
+        - 前端 (Vue 3 / PWA)
+        - 后端 (Hono / SQLite)
+        - 部署 (PM2 / Caddy / Tunnel)
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 简述发生了什么，以及期望的行为
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 如 Node.js 版本、浏览器/系统、部署方式
+      placeholder: "Node.js 22 / Chrome / Linux (PM2 + Caddy)"
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 可粘贴报错信息或附上截图，请隐去 .env、Token 等敏感信息
+      render: shell

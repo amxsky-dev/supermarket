@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全漏洞反馈
+    url: https://github.com/sky666svip-beep/supermarket/security/advisories/new
+    about: 请勿公开提交密钥、Token 或漏洞细节，请使用 GitHub 私密漏洞报告
