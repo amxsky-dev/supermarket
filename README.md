@@ -7,9 +7,6 @@
 ![Hono](https://img.shields.io/badge/Hono-FF6B00?logo=hono&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-ready-5A0FC8?logo=pwa)
 
-<p align="center">
-  <img src="frontend/src/assets/image/Greeting.jpg" alt="Supermarket App 欢迎横幅" width="100%" />
-</p>
 
 一个面向商超的移动端服务 PWA：门店信息、公告活动、社区互动、顾客反馈、购物清单/备忘、停车计费、客流上报与招聘展示。包含顾客前台与管理后台，基于 Vue 3 + Hono 构建。
 
